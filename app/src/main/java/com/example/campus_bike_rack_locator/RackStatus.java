@@ -1,15 +1,13 @@
 package com.example.campus_bike_rack_locator;
 
-import android.graphics.Color;
-
 public enum RackStatus {
-    EMPTY("empty", "Empty", 20, Color.parseColor("#2E7D32")),
-    LOW("low", "Low", 40, Color.parseColor("#7CB342")),
-    HALF("half", "Half Full", 60, Color.parseColor("#F9A825")),
-    NEARLY_FULL("nearly_full", "Nearly Full", 80, Color.parseColor("#EF6C00")),
-    FULL("full", "Full", 100, Color.parseColor("#C62828"));
+    EMPTY("empty", "Empty", 20, 0xFF2E7D32),
+    LOW("low", "Low", 40, 0xFF7CB342),
+    HALF("half", "Half Full", 60, 0xFFF9A825),
+    NEARLY_FULL("nearly_full", "Nearly Full", 80, 0xFFEF6C00),
+    FULL("full", "Full", 100, 0xFFC62828);
 
-    public static final int NO_DATA_COLOR = Color.parseColor("#757575");
+    public static final int NO_DATA_COLOR = 0xFF757575;
 
     public final String key;
     public final String label;

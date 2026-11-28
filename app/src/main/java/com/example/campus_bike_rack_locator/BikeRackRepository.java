@@ -56,17 +56,15 @@ public class BikeRackRepository {
             Arrays.asList("empty", "low", "half", "nearly_full", "full");
     public static final String QUALITY_RECOMMENDED = "recommended";
     public static final String QUALITY_NOT_RECOMMENDED = "not_recommended";
-    private static final String EMAIL_DOMAIN = "@bikerack.example";
-
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
     private static String cleanUsername(String username) {
-        return username == null ? "" : username.trim().toLowerCase(Locale.US);
+        return InputValidator.cleanUsername(username);
     }
 
     private static String toEmail(String username) {
-        return cleanUsername(username) + EMAIL_DOMAIN;
+        return InputValidator.toEmail(username);
     }
 
     // ---------- Session helpers (Auth keeps the session across app restarts) ----------
@@ -92,15 +90,15 @@ public class BikeRackRepository {
         String last = lastName == null ? "" : lastName.trim();
         String user = cleanUsername(username);
 
-        if (first.isEmpty() || last.isEmpty()) {
+        if (!InputValidator.isValidName(first) || !InputValidator.isValidName(last)) {
             cb.onError("Please enter your first and last name.");
             return;
         }
-        if (!user.matches("[a-z0-9._]{3,20}")) {
+        if (!InputValidator.isValidUsername(user)) {
             cb.onError("Username must be 3-20 characters: letters, numbers, dots or underscores.");
             return;
         }
-        if (password == null || password.length() < 6) {
+        if (!InputValidator.isValidPassword(password)) {
             cb.onError("Password must be at least 6 characters.");
             return;
         }
