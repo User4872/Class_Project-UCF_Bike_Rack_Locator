@@ -43,7 +43,7 @@
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackground"
-            android:text="Log out"
+            android:text="Log Out"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="16sp" />

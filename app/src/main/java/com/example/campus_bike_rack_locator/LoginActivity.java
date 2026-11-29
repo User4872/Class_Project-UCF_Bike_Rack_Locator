@@ -19,8 +19,7 @@ public class LoginActivity extends AppCompatActivity {
 
         // Already signed in from a previous run: skip straight to the map.
         if (repo.isLoggedIn()) {
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
+            openMap();
             return;
         }
 
@@ -36,8 +35,7 @@ public class LoginActivity extends AppCompatActivity {
                     new BikeRackRepository.Callback() {
                         @Override
                         public void onSuccess() {
-                            startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                            finish();
+                            openMap();
                         }
 
                         @Override
@@ -50,5 +48,13 @@ public class LoginActivity extends AppCompatActivity {
 
         signupLink.setOnClickListener(v ->
                 startActivity(new Intent(this, SignUpActivity.class)));
+    }
+
+    /** Opens the map and clears the screens behind it, so Back from the map exits the app
+     *  instead of returning to the landing or login page. */
+    private void openMap() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
     }
 }

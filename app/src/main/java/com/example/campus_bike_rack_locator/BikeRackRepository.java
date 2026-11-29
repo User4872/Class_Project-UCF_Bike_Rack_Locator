@@ -128,7 +128,7 @@ public class BikeRackRepository {
                     } else if (e instanceof FirebaseNetworkException) {
                         cb.onError("No connection. Check your internet and try again.");
                     } else {
-                        cb.onError("Could not create your account. Please try again.");
+                        cb.onError("Could not create your account. Please try again." + e.getMessage());
                     }
                 });
     }
@@ -151,7 +151,7 @@ public class BikeRackRepository {
                     } else if (e instanceof FirebaseNetworkException) {
                         cb.onError("No connection. Check your internet and try again.");
                     } else {
-                        cb.onError("Could not log in. Please try again.");
+                        cb.onError("Could not log in. Please try again. + e.getMessage()");
                     }
                 });
     }

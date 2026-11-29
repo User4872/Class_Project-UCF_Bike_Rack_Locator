@@ -23,6 +23,15 @@ public class SignUpActivity extends AppCompatActivity {
         EditText password = findViewById(R.id.passwordField);
         Button signUp = findViewById(R.id.signup_button);
 
+        // Back arrow (top left): return to the login screen.
+        findViewById(R.id.btnBackToLogin).setOnClickListener(v -> {
+            Intent intent = new Intent(this, LoginActivity.class);
+            // If Login is already open behind this screen, reuse it instead of stacking a copy.
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
+
         signUp.setOnClickListener(v -> {
             signUp.setEnabled(false);
             repo.register(first.getText().toString(), last.getText().toString(),
@@ -30,8 +39,9 @@ public class SignUpActivity extends AppCompatActivity {
                     new BikeRackRepository.Callback() {
                         @Override
                         public void onSuccess() {
-                            startActivity(new Intent(SignUpActivity.this, MainActivity.class));
-                            finishAffinity();
+                            Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
                         }
 
                         @Override

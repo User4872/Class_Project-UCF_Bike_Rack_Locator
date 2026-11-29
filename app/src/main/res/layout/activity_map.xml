@@ -50,8 +50,8 @@
 
         <ImageButton
             android:id="@+id/btnSearch"
-            android:layout_width="100dp"
-            android:layout_height="90dp"
+            android:layout_width="65dp"
+            android:layout_height="65dp"
             android:layout_gravity="top|end"
             android:layout_margin="16dp"
             android:background="@drawable/bg_search_btn"

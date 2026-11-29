@@ -1,5 +1,6 @@
 package com.example.campus_bike_rack_locator;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -38,6 +39,7 @@ public class OccupancyActivity extends AppCompatActivity {
     private boolean saving;
     private RackStatus pending = RackStatus.HALF;
     private ListenerRegistration listener;
+    private final MinuteTicker ticker = new MinuteTicker(this::render);
     private ListenerRegistration ratingsListener;
     private int recommendedCount, notRecommendedCount;
     private String myRating;
@@ -127,6 +129,7 @@ public class OccupancyActivity extends AppCompatActivity {
     {
         super.onStart();
         if (rackId == null) return;
+        ticker.start();
         ratingsListener = FirebaseFirestore.getInstance().collection("ratings")
                 .whereEqualTo("rackId", rackId)
                 .addSnapshotListener((snap, error) ->
@@ -191,6 +194,18 @@ public class OccupancyActivity extends AppCompatActivity {
         outState.putInt(STATE_PENDING, pending.ordinal());
     }
 
+    private RackStatus effectiveStatus()
+    {
+        long reportedAt = lastReport == null ? 0 : lastReport.getTime();
+        return ResetSchedule.effectiveStatus(currentStatus, reportedAt, System.currentTimeMillis());
+    }
+
+    private boolean statusWasReset()
+    {
+        long reportedAt = lastReport == null ? 0 : lastReport.getTime();
+        return ResetSchedule.wasReset(currentStatus, reportedAt, System.currentTimeMillis());
+    }
+
     private void startEditing()
     {
         if (!repo.isLoggedIn())
@@ -199,6 +214,7 @@ public class OccupancyActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
             return;
         }
+        RackStatus now = effectiveStatus();
         pending = currentStatus != null ? currentStatus : RackStatus.HALF;
         editing = true;
         render();
@@ -277,7 +293,8 @@ public class OccupancyActivity extends AppCompatActivity {
             {
                 saving = false;
                 editing = false;
-                Toast.makeText(OccupancyActivity.this, "Report saved. Thanks!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(OccupancyActivity.this, "Report saved. Thanks!",
+                        Toast.LENGTH_SHORT).show();
                 render();
             }
 
@@ -293,7 +310,7 @@ public class OccupancyActivity extends AppCompatActivity {
 
     private void render()
     {
-        RackStatus shown = editing ? pending : currentStatus;
+        RackStatus shown = editing ? pending : effectiveStatus();
 
         if (shown == null)
         {
@@ -321,10 +338,15 @@ public class OccupancyActivity extends AppCompatActivity {
             {
                 tvLastReported.setText("Be the first to report this rack");
             }
+            else if (statusWasReset())
+            {
+                tvLastReported.setText("Reset to Empty at " + ResetSchedule
+                        .lastResetLabel(System.currentTimeMillis()) + " (no reports since)");
+            }
             else
             {
-                CharSequence ago = DateUtils.getRelativeTimeSpanString(
-                        lastReport.getTime(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
+                CharSequence ago = DateUtils.getRelativeTimeSpanString(lastReport.getTime(),
+                        System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
                 tvLastReported.setText("Last reported " + ago);
             }
         }

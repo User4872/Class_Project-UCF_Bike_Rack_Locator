@@ -34,19 +34,21 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-
-public class SearchActivity extends AppCompatActivity
-{
+/**
+ * Rack list: every rack from Firestore, with search by name (or occupancy word)
+ */
+public class SearchActivity extends AppCompatActivity {
 
     private static final String STATE_FILTER = "filter";
     private static final int FILTER_ALL = 0;
     private static final int FILTER_NO_REPORTS = RackStatus.values().length + 1;
 
-    private static class Rack
-    {
+    private static class Rack {
         String id;
         String name;
+        RackStatus stored;
         RackStatus status;
+        boolean reset;
         long lastReport;
     }
 
@@ -55,6 +57,8 @@ public class SearchActivity extends AppCompatActivity
     private final List<TextView> pills = new ArrayList<>();
     private RackAdapter adapter;
     private ListenerRegistration listener;
+
+    private final MinuteTicker ticker = new MinuteTicker(this::applyFilters);
     private int filter = FILTER_ALL;
 
     private EditText etSearch;
@@ -115,6 +119,7 @@ public class SearchActivity extends AppCompatActivity
     protected void onStart()
     {
         super.onStart();
+        ticker.start();
         listener = FirebaseFirestore.getInstance().collection("racks")
                 .addSnapshotListener((snap, error) ->
                 {
@@ -132,13 +137,14 @@ public class SearchActivity extends AppCompatActivity
                         r.id = doc.getId();
                         String name = doc.getString("name");
                         r.name = (name == null || name.trim().isEmpty()) ? "Unnamed rack" : name;
-                        r.status = RackStatus.fromKey(doc.getString("currentStatus"));
+                        r.stored = RackStatus.fromKey(doc.getString("currentStatus"));
                         Timestamp ts = doc.getTimestamp("lastReportAt",
                                 DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
                         r.lastReport = ts == null ? 0 : ts.toDate().getTime();
                         allRacks.add(r);
                     }
-                    Collections.sort(allRacks, (a, b) -> a.name.compareToIgnoreCase(b.name));
+                    Collections.sort(allRacks, (a, b) ->
+                            a.name.compareToIgnoreCase(b.name));
                     applyFilters();
                 });
     }
@@ -147,6 +153,7 @@ public class SearchActivity extends AppCompatActivity
     protected void onStop()
     {
         super.onStop();
+        ticker.stop();
         if (listener != null)
         {
             listener.remove();
@@ -160,6 +167,7 @@ public class SearchActivity extends AppCompatActivity
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_FILTER, filter);
     }
+
 
     private void buildFilterPills()
     {
@@ -188,8 +196,8 @@ public class SearchActivity extends AppCompatActivity
                 applyFilters();
             });
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup
+                    .LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(dp(8));
             row.addView(pill, lp);
             pills.add(pill);
@@ -222,13 +230,21 @@ public class SearchActivity extends AppCompatActivity
     {
         String q = etSearch.getText().toString().trim().toLowerCase(Locale.US);
 
+        long now = System.currentTimeMillis();
+        for (Rack r : allRacks)
+        {
+            r.status = ResetSchedule.effectiveStatus(r.stored, r.lastReport, now);
+            r.reset = ResetSchedule.wasReset(r.stored, r.lastReport, now);
+        }
+
         shown.clear();
         for (Rack r : allRacks)
         {
             if (!matchesFilter(r)) continue;
             if (!q.isEmpty())
             {
-                String statusText = r.status == null ? "no reports" : r.status.label.toLowerCase(Locale.US);
+                String statusText = r.status == null ? "no reports" : r.status.label
+                        .toLowerCase(Locale.US);
                 boolean hit = r.name.toLowerCase(Locale.US).contains(q) || statusText.contains(q);
                 if (!hit) continue;
             }
@@ -263,10 +279,12 @@ public class SearchActivity extends AppCompatActivity
         {
             View row = convertView != null
                     ? convertView
-                    : LayoutInflater.from(SearchActivity.this).inflate(R.layout.item_rack_row, parent, false);
+                    : LayoutInflater.from(SearchActivity.this).inflate(R.layout.item_rack_row,
+                    parent, false);
 
             Rack rack = shown.get(position);
-            row.setBackgroundResource(position % 2 == 0 ? R.drawable.bg_rack_row : R.drawable.bg_rack_row_alt);
+            row.setBackgroundResource(position % 2 == 0 ? R.drawable.bg_rack_row :
+                    R.drawable.bg_rack_row_alt);
 
             ((TextView) row.findViewById(R.id.tvRackRowName)).setText(rack.name);
 
@@ -281,7 +299,11 @@ public class SearchActivity extends AppCompatActivity
             {
                 color = rack.status.color;
                 statusText = rack.status.label;
-                if (rack.lastReport > 0)
+                if (rack.reset)
+                {
+                    statusText += " \u00b7 reset " + ResetSchedule.lastResetLabel(System.currentTimeMillis());
+                }
+                else if (rack.lastReport > 0)
                 {
                     CharSequence ago = DateUtils.getRelativeTimeSpanString(
                             rack.lastReport, System.currentTimeMillis(),
@@ -290,7 +312,8 @@ public class SearchActivity extends AppCompatActivity
                 }
             }
             ((TextView) row.findViewById(R.id.tvRackRowStatus)).setText(statusText);
-            row.findViewById(R.id.viewStatusDot).setBackgroundTintList(ColorStateList.valueOf(color));
+            row.findViewById(R.id.viewStatusDot).setBackgroundTintList(ColorStateList
+                    .valueOf(color));
             return row;
         }
     }
