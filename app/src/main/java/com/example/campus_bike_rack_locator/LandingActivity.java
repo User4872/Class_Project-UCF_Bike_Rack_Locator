@@ -18,12 +18,10 @@ import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QuerySnapshot;
 
 /**
- * First screen: the app title and Log in / Sign up buttons over a live preview of the campus map
- * (the same color-coded rack dots as the real map, read-only). Anyone already signed in
- * (Firebase remembers the session) skips straight to the map.
+ * Landing Page: the app title and Log In / Sign Up buttons over a live preview of the campus map
  */
-public class LandingActivity extends AppCompatActivity implements OnMapReadyCallback {
-
+public class LandingActivity extends AppCompatActivity implements OnMapReadyCallback
+{
     private static final LatLng CAMPUS = new LatLng(28.6024, -81.2001);
     private static final String MAP_TAG = "landing_map";
 
@@ -34,10 +32,13 @@ public class LandingActivity extends AppCompatActivity implements OnMapReadyCall
     private final MinuteTicker ticker = new MinuteTicker(this::redraw);
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
-        if (new BikeRackRepository().isLoggedIn()) {
+        //If they are sign in keep them sign in.
+        if (new BikeRackRepository().isLoggedIn())
+        {
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -52,7 +53,8 @@ public class LandingActivity extends AppCompatActivity implements OnMapReadyCall
 
         FragmentManager fm = getSupportFragmentManager();
         SupportMapFragment mapFragment = (SupportMapFragment) fm.findFragmentByTag(MAP_TAG);
-        if (mapFragment == null) {
+        if (mapFragment == null)
+        {
             GoogleMapOptions options = new GoogleMapOptions()
                     .liteMode(false)
                     .mapToolbarEnabled(false)
@@ -64,10 +66,10 @@ public class LandingActivity extends AppCompatActivity implements OnMapReadyCall
     }
 
     @Override
-    public void onMapReady(@NonNull GoogleMap googleMap) {
+    public void onMapReady(@NonNull GoogleMap googleMap)
+    {
         rackMarkers = new RackMarkers(this, googleMap);
         googleMap.getUiSettings().setMapToolbarEnabled(false);
-        // Without a click listener, tapping a lite map opens the Google Maps app.
         googleMap.setOnMapClickListener(latLng -> { });
         googleMap.setOnMarkerClickListener(marker -> true);
         mapReady = true;
@@ -75,34 +77,43 @@ public class LandingActivity extends AppCompatActivity implements OnMapReadyCall
     }
 
     @Override
-    protected void onStart() {
+    protected void onStart()
+    {
         super.onStart();
         if (mapReady) startListening();
         ticker.start();
     }
 
     @Override
-    protected void onStop() {
+    protected void onStop()
+    {
         super.onStop();
-        if (racksListener != null) {
+        if (racksListener != null)
+        {
             racksListener.remove();
             racksListener = null;
         }
         ticker.stop();
     }
 
-    private void startListening() {
+    private void startListening()
+    {
         if (racksListener != null) return;
-        // Racks are readable without signing in (see firestore.rules), so guests see the preview.
+        // Racks are readable without signing in
         racksListener = FirebaseFirestore.getInstance().collection("racks")
-                .addSnapshotListener((snapshot, error) -> {
-                    if (error != null || snapshot == null) return; // preview only: stay quiet on errors
+                .addSnapshotListener((snapshot, error) ->
+                {
+                    if (error != null || snapshot == null)
+                    {
+                        return;
+                    }
                     lastSnapshot = snapshot;
                     redraw();
                 });
     }
 
-    private void redraw() {
+    private void redraw()
+    {
         if (rackMarkers != null && lastSnapshot != null) rackMarkers.sync(lastSnapshot);
     }
 }

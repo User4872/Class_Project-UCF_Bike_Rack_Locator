@@ -119,7 +119,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Is this a good rack?"
+                    android:text="Will you recommend this rack?"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -149,7 +149,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_gray_button"
-                        android:text="Not recommended"
+                        android:text="Not Recommended"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp" />

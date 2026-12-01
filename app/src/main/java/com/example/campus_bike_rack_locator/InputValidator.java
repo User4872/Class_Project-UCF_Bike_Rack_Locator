@@ -1,28 +1,28 @@
 package com.example.campus_bike_rack_locator;
 
-import java.util.Locale;
-
 /**
- * Sign-up / login input rules, kept free of Android and Firebase code
+ * Sign-up / login input rules, kept free of Android Studio and Firebase code
  */
-public final class InputValidator {
+public final class InputValidator
+{
 
     public static final String EMAIL_DOMAIN = "@bikerack.example";
     public static final int MIN_PASSWORD_LENGTH = 6; // Firebase Auth's minimum
 
-    private InputValidator() { }
-
     /** Trims and lower-cases, so "  JDoe " and "jdoe" are the same account. Null becomes "". */
-    public static String cleanUsername(String username) {
-        return username == null ? "" : username.trim().toLowerCase(Locale.US);
+    public static String cleanUsername(String username)
+    {
+        return username == null ? "" : username.trim().toLowerCase();
     }
 
     /** Expects an already-cleaned username: 3-20 characters of a-z, 0-9, dot, underscore. */
-    public static boolean isValidUsername(String cleanedUsername) {
+    public static boolean isValidUsername(String cleanedUsername)
+    {
         return cleanedUsername != null && cleanedUsername.matches("[a-z0-9._]{3,20}");
     }
 
-    public static boolean isValidPassword(String password) {
+    public static boolean isValidPassword(String password)
+    {
         return password != null && password.length() >= MIN_PASSWORD_LENGTH;
     }
 

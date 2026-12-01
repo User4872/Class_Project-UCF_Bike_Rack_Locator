@@ -91,16 +91,24 @@ public class OccupancyActivity extends AppCompatActivity {
         if (name != null) tvRackName.setText(name);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnProfile).setOnClickListener(v -> Toast.makeText(this,
-                "Profile screen coming soon", Toast.LENGTH_SHORT).show());
+        findViewById(R.id.btnProfile).setOnClickListener(v -> finish());
 
         findViewById(R.id.tvWrongUpdate).setOnClickListener(v -> startEditing());
         findViewById(R.id.btnParkedYes).setOnClickListener(v -> startEditing());
         findViewById(R.id.btnParkedNo).setOnClickListener(v -> finish());
 
-        btnDecrease.setOnClickListener(v -> { pending = pending.previous(); render(); });
-        btnIncrease.setOnClickListener(v -> { pending = pending.next(); render(); });
-        findViewById(R.id.btnCancel).setOnClickListener(v -> { editing = false; render(); });
+        btnDecrease.setOnClickListener(v ->
+        {
+            pending = pending.previous(); render();
+        });
+        btnIncrease.setOnClickListener(v ->
+        {
+            pending = pending.next(); render();
+        });
+        findViewById(R.id.btnCancel).setOnClickListener(v ->
+        {
+            editing = false; render();
+        });
         btnSave.setOnClickListener(v -> save());
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true)
@@ -140,9 +148,17 @@ public class OccupancyActivity extends AppCompatActivity {
                     String mine = null;
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         String q = d.getString("quality");
-                        if (BikeRackRepository.QUALITY_RECOMMENDED.equals(q)) rec++;
-                        else if (BikeRackRepository.QUALITY_NOT_RECOMMENDED.equals(q)) not++;
-                        if (uid != null && uid.equals(d.getString("userId"))) mine = q;
+                        if (BikeRackRepository.QUALITY_RECOMMENDED.equals(q)) {
+                            rec++;
+                        }
+                        else if (BikeRackRepository.QUALITY_NOT_RECOMMENDED.equals(q))
+                        {
+                            not++;
+                        }
+                        if (uid != null && uid.equals(d.getString("userId")))
+                        {
+                            mine = q;
+                        }
                     }
                     recommendedCount = rec;
                     notRecommendedCount = not;
@@ -267,9 +283,8 @@ public class OccupancyActivity extends AppCompatActivity {
         styleRatingButton(btnNotRecommend, "Not recommended", not, Color.parseColor("#C62828"));
 
         int total = recommendedCount + notRecommendedCount;
-        tvRatingSummary.setText(total == 0
-                ? "No ratings yet"
-                : recommendedCount + " recommended \u00b7 " + notRecommendedCount + " not recommended");
+        tvRatingSummary.setText(total == 0 ? "No ratings yet" :
+                recommendedCount + " recommended \u00b7 " + notRecommendedCount + " not recommended");
     }
 
     private void styleRatingButton(Button button, String label, boolean selected, int color)
@@ -277,9 +292,8 @@ public class OccupancyActivity extends AppCompatActivity {
         button.setEnabled(!ratingBusy);
         button.setText(selected ? "\u2713 " + label : label);
         button.setBackgroundTintList(selected ? ColorStateList.valueOf(color) : null);
-        button.setTextColor(selected
-                ? Color.WHITE
-                : ContextCompat.getColor(this, R.color.text_primary));
+        button.setTextColor(selected ? Color.WHITE :
+                ContextCompat.getColor(this, R.color.text_primary));
     }
 
     private void save()

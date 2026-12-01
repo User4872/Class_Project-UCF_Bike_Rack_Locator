@@ -100,7 +100,8 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
                 {
                     if (error != null)
                     {
-                        Toast.makeText(this, "Could not load bike racks.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Could not load bike racks.",
+                                Toast.LENGTH_LONG).show();
                         return;
                     }
                     if (snapshot != null)

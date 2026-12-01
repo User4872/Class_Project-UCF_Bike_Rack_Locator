@@ -125,10 +125,13 @@ public class SearchActivity extends AppCompatActivity {
                 {
                     if (error != null)
                     {
-                        Toast.makeText(this, "Could not load bike racks.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Could not load bike racks.",
+                                Toast.LENGTH_LONG).show();
                         return;
                     }
-                    if (snap == null) return;
+                    if (snap == null) {
+                        return;
+                    }
 
                     allRacks.clear();
                     for (DocumentSnapshot doc : snap.getDocuments())
@@ -174,7 +177,10 @@ public class SearchActivity extends AppCompatActivity {
         LinearLayout row = findViewById(R.id.filterRow);
         List<String> labels = new ArrayList<>();
         labels.add("All");
-        for (RackStatus s : RackStatus.values()) labels.add(s.label);
+        for (RackStatus s : RackStatus.values())
+        {
+            labels.add(s.label);
+        }
         labels.add("No reports");
 
         for (int i = 0; i < labels.size(); i++)
@@ -240,7 +246,10 @@ public class SearchActivity extends AppCompatActivity {
         shown.clear();
         for (Rack r : allRacks)
         {
-            if (!matchesFilter(r)) continue;
+            if (!matchesFilter(r))
+            {
+                continue;
+            }
             if (!q.isEmpty())
             {
                 String statusText = r.status == null ? "no reports" : r.status.label
@@ -259,7 +268,10 @@ public class SearchActivity extends AppCompatActivity {
     private void hideKeyboard()
     {
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-        if (imm != null) imm.hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
+        if (imm != null)
+        {
+            imm.hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
+        }
         etSearch.clearFocus();
     }
 
@@ -270,9 +282,18 @@ public class SearchActivity extends AppCompatActivity {
 
     private class RackAdapter extends BaseAdapter
     {
-        @Override public int getCount() { return shown.size(); }
-        @Override public Object getItem(int position) { return shown.get(position); }
-        @Override public long getItemId(int position) { return position; }
+        @Override public int getCount()
+        {
+            return shown.size();
+        }
+        @Override public Object getItem(int position)
+        {
+            return shown.get(position);
+        }
+        @Override public long getItemId(int position)
+        {
+            return position;
+        }
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent)
@@ -301,7 +322,8 @@ public class SearchActivity extends AppCompatActivity {
                 statusText = rack.status.label;
                 if (rack.reset)
                 {
-                    statusText += " \u00b7 reset " + ResetSchedule.lastResetLabel(System.currentTimeMillis());
+                    statusText += " \u00b7 reset " + ResetSchedule.lastResetLabel
+                            (System.currentTimeMillis());
                 }
                 else if (rack.lastReport > 0)
                 {

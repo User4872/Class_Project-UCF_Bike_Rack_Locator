@@ -22,26 +22,32 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
-final class RackMarkers {
+final class RackMarkers
+{
 
     private final Context context;
     private final GoogleMap map;
     private final Map<String, Marker> markers = new HashMap<>();
     private final Map<Integer, BitmapDescriptor> iconCache = new HashMap<>();
 
-    RackMarkers(Context context, GoogleMap map) {
+    RackMarkers(Context context, GoogleMap map)
+    {
         this.context = context;
         this.map = map;
     }
 
-    void sync(QuerySnapshot snapshot) {
+    void sync(QuerySnapshot snapshot)
+    {
         long now = System.currentTimeMillis();
         Set<String> seen = new HashSet<>();
 
-        for (DocumentSnapshot doc : snapshot.getDocuments()) {
+        for (DocumentSnapshot doc : snapshot.getDocuments())
+        {
             Double lat = doc.getDouble("latitude");
             Double lng = doc.getDouble("longitude");
-            if (lat == null || lng == null) continue;
+            if (lat == null || lng == null) {
+                continue;
+            }
 
             Timestamp ts = doc.getTimestamp("lastReportAt",
                     DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
@@ -55,17 +61,21 @@ final class RackMarkers {
             BitmapDescriptor icon = iconFor(status);
 
             Marker marker = markers.get(id);
-            if (marker == null) {
+            if (marker == null)
+            {
                 marker = map.addMarker(new MarkerOptions()
                         .position(position)
                         .title(name)
                         .icon(icon)
                         .anchor(0.5f, 0.5f));
-                if (marker != null) {
+                if (marker != null)
+                {
                     marker.setTag(id);
                     markers.put(id, marker);
                 }
-            } else {
+            }
+            else
+            {
                 marker.setPosition(position);
                 marker.setTitle(name);
                 marker.setIcon(icon);
@@ -74,19 +84,23 @@ final class RackMarkers {
         }
 
         Iterator<Map.Entry<String, Marker>> it = markers.entrySet().iterator();
-        while (it.hasNext()) {
+        while (it.hasNext())
+        {
             Map.Entry<String, Marker> entry = it.next();
-            if (!seen.contains(entry.getKey())) {
+            if (!seen.contains(entry.getKey()))
+            {
                 entry.getValue().remove();
                 it.remove();
             }
         }
     }
 
-    private BitmapDescriptor iconFor(RackStatus status) {
+    private BitmapDescriptor iconFor(RackStatus status)
+    {
         int color = status == null ? RackStatus.NO_DATA_COLOR : status.color;
         BitmapDescriptor icon = iconCache.get(color);
-        if (icon == null) {
+        if (icon == null)
+        {
             icon = BitmapDescriptorFactory.fromBitmap(makeDot(color));
             iconCache.put(color, icon);
         }

@@ -45,11 +45,14 @@ public class ProfileActivity extends AppCompatActivity
     private LinearLayout container;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         uid = repo.currentUid();
-        if (uid == null) { // not signed in: send to the landing page instead of showing an empty page
+        // send to the landing page if not sign in
+        if (uid == null)
+        {
             goToStart();
             return;
         }
@@ -62,7 +65,8 @@ public class ProfileActivity extends AppCompatActivity
         container = findViewById(R.id.reportListContainer);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnLogout).setOnClickListener(v -> {
+        findViewById(R.id.btnLogout).setOnClickListener(v ->
+        {
             repo.logout();
             goToStart();
         });
@@ -71,18 +75,25 @@ public class ProfileActivity extends AppCompatActivity
     }
 
     @Override
-    protected void onStart() {
+    protected void onStart()
+    {
         super.onStart();
         if (uid == null) return;
         started = true;
 
-        if (racksLoaded) {
+        if (racksLoaded)
+        {
             startReports();
-        } else {
+        }
+        else
+        {
             // Reports only store a rack ID, so fetch the rack names once to show them.
-            db.collection("racks").get().addOnCompleteListener(task -> {
-                if (task.isSuccessful() && task.getResult() != null) {
-                    for (QueryDocumentSnapshot doc : task.getResult()) {
+            db.collection("racks").get().addOnCompleteListener(task ->
+            {
+                if (task.isSuccessful() && task.getResult() != null)
+                {
+                    for (QueryDocumentSnapshot doc : task.getResult())
+                    {
                         rackNames.put(doc.getId(), doc.getString("name"));
                     }
                     racksLoaded = true;
@@ -93,68 +104,85 @@ public class ProfileActivity extends AppCompatActivity
     }
 
     @Override
-    protected void onStop() {
+    protected void onStop()
+    {
         super.onStop();
         started = false;
-        if (reportsListener != null) {
+        if (reportsListener != null)
+        {
             reportsListener.remove();
             reportsListener = null;
         }
     }
 
-    private void goToStart() {
+    private void goToStart()
+    {
         Intent intent = new Intent(this, LandingActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
     }
 
-    private void loadProfile() {
+    private void loadProfile()
+    {
         db.collection("users").document(uid).get()
-                .addOnSuccessListener(doc -> {
-                    if (!doc.exists()) {
+                .addOnSuccessListener(doc ->
+                {
+                    if (!doc.exists())
+                    {
                         tvName.setText("Name: (unavailable)");
                         return;
                     }
                     String first = doc.getString("firstName");
                     String last = doc.getString("lastName");
-                    String full = ((first == null ? "" : first) + " " + (last == null ? "" : last)).trim();
+                    String full = ((first == null ? "" : first) + " "
+                            + (last == null ? "" : last)).trim();
                     tvName.setText("Name: " + (full.isEmpty() ? "(unavailable)" : full));
 
                     Timestamp joined = doc.getTimestamp("createdAt");
-                    if (joined != null) {
-                        SimpleDateFormat fmt = new SimpleDateFormat("MMMM dd, yyyy", Locale.US);
+                    if (joined != null)
+                    {
+                        SimpleDateFormat fmt = new SimpleDateFormat("MMMM dd, yyyy",
+                                Locale.US);
                         tvUserSince.setText("User Since: " + fmt.format(joined.toDate()));
                     }
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Could not load your profile.", Toast.LENGTH_LONG).show());
+                        Toast.makeText(this, "Could not load your profile.",
+                                Toast.LENGTH_LONG).show());
     }
 
-    private void startReports() {
+    private void startReports()
+    {
         if (reportsListener != null) return;
         reportsListener = db.collection("reports")
                 .whereEqualTo("userId", uid)
-                .addSnapshotListener((snap, error) -> {
-                    if (error != null) {
-                        Toast.makeText(this, "Could not load your report history.", Toast.LENGTH_LONG).show();
+                .addSnapshotListener((snap, error) ->
+                {
+                    if (error != null)
+                    {
+                        Toast.makeText(this, "Could not load your report history.",
+                                Toast.LENGTH_LONG).show();
                         return;
                     }
                     if (snap == null) return;
 
                     List<DocumentSnapshot> docs = new ArrayList<>(snap.getDocuments());
-                    Collections.sort(docs, (a, b) -> Long.compare(millis(b), millis(a))); // newest first
+                    Collections.sort(docs, (a, b) ->
+                            Long.compare(millis(b), millis(a))); // newest first
                     showReports(docs);
                 });
     }
 
-    private long millis(DocumentSnapshot doc) {
-        // ESTIMATE: a report written a moment ago still has a time before the server confirms it
-        Timestamp t = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
+    private long millis(DocumentSnapshot doc)
+    {
+        Timestamp t = doc.getTimestamp("createdAt",
+                DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
         return t == null ? 0 : t.toDate().getTime();
     }
 
-    private void showReports(List<DocumentSnapshot> docs) {
+    private void showReports(List<DocumentSnapshot> docs)
+    {
         container.removeAllViews();
         tvReportCount.setText("Reports submitted: " + docs.size());
         tvEmpty.setVisibility(docs.isEmpty() ? View.VISIBLE : View.GONE);
@@ -168,7 +196,8 @@ public class ProfileActivity extends AppCompatActivity
             if (rackName == null) rackName = "Unknown rack";
 
             RackStatus status = RackStatus.fromKey(doc.getString("level"));
-            Timestamp ts = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
+            Timestamp ts = doc.getTimestamp("createdAt",
+                    DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
 
             View card = inflater.inflate(R.layout.item_report_card, container, false);
             ((TextView) card.findViewById(R.id.tvReportDateTime))
@@ -178,10 +207,12 @@ public class ProfileActivity extends AppCompatActivity
             ((TextView) card.findViewById(R.id.tvReportOccupancy))
                     .setText("Occupancy: " + (status == null ? "Unknown" : status.label));
 
-            if (rackId != null) {
+            if (rackId != null)
+            {
                 final String id = rackId;
                 final String name = rackName;
-                card.setOnClickListener(v -> {
+                card.setOnClickListener(v ->
+                {
                     Intent intent = new Intent(this, OccupancyActivity.class);
                     intent.putExtra(OccupancyActivity.EXTRA_RACK_ID, id);
                     intent.putExtra(OccupancyActivity.EXTRA_RACK_NAME, name);

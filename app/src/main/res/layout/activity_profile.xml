@@ -110,7 +110,7 @@
                         android:layout_marginTop="8dp"
                         android:textColor="@color/text_secondary"
                         android:textSize="16sp"
-                        tools:text="Reports submitted: 3" />
+                        tools:text="Reports Submitted: 3" />
             </LinearLayout>
         </LinearLayout>
 

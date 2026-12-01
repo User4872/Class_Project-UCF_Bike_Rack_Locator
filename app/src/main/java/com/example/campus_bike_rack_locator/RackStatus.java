@@ -1,6 +1,7 @@
 package com.example.campus_bike_rack_locator;
 
-public enum RackStatus {
+public enum RackStatus
+{
     EMPTY("empty", "Empty", 20, 0xFF2E7D32),
     LOW("low", "Low", 40, 0xFF7CB342),
     HALF("half", "Half Full", 60, 0xFFF9A825),
@@ -24,10 +25,14 @@ public enum RackStatus {
 
     public static RackStatus fromKey(String key)
     {
-        if (key == null) return null;
+        if (key == null) {
+            return null;
+        }
         for (RackStatus s : values())
         {
-            if (s.key.equals(key)) return s;
+            if (s.key.equals(key)) {
+                return s;
+            }
         }
         return null;
     }

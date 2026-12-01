@@ -9,16 +9,19 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends AppCompatActivity
+{
 
     private final BikeRackRepository repo = new BikeRackRepository();
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
-        // Already signed in from a previous run: skip straight to the map.
-        if (repo.isLoggedIn()) {
+        // Already signed in from a previous session: skip straight to the map.
+        if (repo.isLoggedIn())
+        {
             openMap();
             return;
         }
@@ -29,17 +32,21 @@ public class LoginActivity extends AppCompatActivity {
         Button loginButton = findViewById(R.id.login_button);
         TextView signupLink = findViewById(R.id.signup_link);
 
-        loginButton.setOnClickListener(v -> {
+        loginButton.setOnClickListener(v ->
+        {
             loginButton.setEnabled(false);
             repo.login(username.getText().toString(), password.getText().toString(),
-                    new BikeRackRepository.Callback() {
+                    new BikeRackRepository.Callback()
+                    {
                         @Override
-                        public void onSuccess() {
+                        public void onSuccess()
+                        {
                             openMap();
                         }
 
                         @Override
-                        public void onError(String message) {
+                        public void onError(String message)
+                        {
                             loginButton.setEnabled(true);
                             Toast.makeText(LoginActivity.this, message, Toast.LENGTH_LONG).show();
                         }
@@ -50,9 +57,9 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(new Intent(this, SignUpActivity.class)));
     }
 
-    /** Opens the map and clears the screens behind it, so Back from the map exits the app
-     *  instead of returning to the landing or login page. */
-    private void openMap() {
+    /** Opens the map and clears the screens behind it.*/
+    private void openMap()
+    {
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
